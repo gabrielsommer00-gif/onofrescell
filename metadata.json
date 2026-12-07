@@ -1,0 +1,8 @@
+{
+  "name": "ONOFRE'S CELL — Assistência Técnica Especializada",
+  "description": "Plataforma oficial de assistência técnica de celulares da ONOFRE'S CELL em São Caetano do Sul — SP. Solicitação de reparos, diagnóstico técnico e atendimento transparente.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

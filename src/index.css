@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-brand-purple: #7C3AED;
+  --color-brand-purple-bright: #9333EA;
+  --color-brand-cyan: #06B6D4;
+  --color-brand-blue: #0EA5E9;
+  --color-brand-orange: #F97316;
+  --color-brand-black: #080A0F;
+  --color-brand-graphite: #11151D;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #080A0F;
+    color: #F8FAFC;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes brand-loader-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-brand-loader {
+  animation: brand-loader-sweep 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes logo-light-sheen {
+  0% {
+    transform: translateX(-125%);
+  }
+  55%, 100% {
+    transform: translateX(135%);
+  }
+}
+
+.animate-logo-sheen {
+  animation: logo-light-sheen 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes typewriter-cursor-glow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-typewriter-cursor {
+  animation: typewriter-cursor-glow 0.85s ease-in-out infinite;
+}
+
+/* Native CSS Scroll Reveal (GPU-composited opacity, transform, filter) */
+.scroll-reveal {
+  transition-property: opacity, transform, filter;
+  transition-duration: 750ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}
+
+.scroll-reveal-hidden {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  filter: blur(4px);
+}
+
+.scroll-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scroll-reveal,
+  .scroll-reveal-hidden,
+  .scroll-reveal-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

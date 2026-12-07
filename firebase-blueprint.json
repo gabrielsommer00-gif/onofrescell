@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "ServiceRequest": {
+      "title": "ServiceRequest",
+      "description": "Solicitacao de assistencia tecnica enviada por um cliente da ONOFRE'S CELL.",
+      "type": "object",
+      "properties": {
+        "protocolCode": {
+          "type": "string",
+          "description": "Codigo unico de protocolo da solicitacao.",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^OC-[0-9]{4}-[A-Z0-9]{6}$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Nome completo do cliente.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Numero de WhatsApp para retorno ao cliente.",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^[0-9()+\\-\\s]{10,20}$"
+        },
+        "deviceBrand": {
+          "type": "string",
+          "description": "Marca do celular informado pelo cliente.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Modelo do aparelho informado pelo cliente.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "problemType": {
+          "type": "string",
+          "description": "Categoria principal do problema selecionado.",
+          "enum": [
+            "tela_quebrada",
+            "nao_liga",
+            "nao_carrega",
+            "bateria",
+            "audio",
+            "camera",
+            "software",
+            "outro"
+          ]
+        },
+        "serviceCategory": {
+          "type": "string",
+          "description": "Categoria de servico pre-selecionada a partir dos cards.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "defectDescription": {
+          "type": "string",
+          "description": "Descricao detalhada do defeito apresentado.",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "additionalNotes": {
+          "type": "string",
+          "description": "Observacoes adicionais do cliente.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Status operacional atual do atendimento.",
+          "enum": [
+            "Solicitação recebida",
+            "Aguardando avaliação",
+            "Em diagnóstico",
+            "Orçamento enviado",
+            "Aguardando aprovação",
+            "Em manutenção",
+            "Concluído",
+            "Entregue"
+          ]
+        },
+        "technicalNotes": {
+          "type": "string",
+          "description": "Observacoes tecnicas internas registradas pela equipe.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criacao definida pelo servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da ultima atualizacao definida pelo servidor."
+        }
+      },
+      "required": [
+        "protocolCode",
+        "customerName",
+        "whatsapp",
+        "deviceBrand",
+        "deviceModel",
+        "problemType",
+        "serviceCategory",
+        "defectDescription",
+        "additionalNotes",
+        "status",
+        "technicalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceHistoryEntry": {
+      "title": "ServiceHistoryEntry",
+      "description": "Registro historico imutavel de alteracoes de status ou observacoes tecnicas.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Status registrado neste evento.",
+          "enum": [
+            "Solicitação recebida",
+            "Aguardando avaliação",
+            "Em diagnóstico",
+            "Orçamento enviado",
+            "Aguardando aprovação",
+            "Em manutenção",
+            "Concluído",
+            "Entregue"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "Nota tecnica associada a esta movimentacao.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "UID do administrador que registrou a movimentacao.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "E-mail verificado do administrador responsavel.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora do evento definida pelo servidor."
+        }
+      },
+      "required": [
+        "status",
+        "note",
+        "updatedByUid",
+        "updatedByEmail",
+        "createdAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Configuracoes oficiais da loja para contato, WhatsApp, horario e logo.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "description": "Numero oficial de WhatsApp (apenas digitos com DDI, ex: 5511999999999).",
+          "minLength": 0,
+          "maxLength": 20,
+          "pattern": "^$|^[0-9]{10,15}$"
+        },
+        "phoneDisplay": {
+          "type": "string",
+          "description": "Telefone comercial formatado para exibicao.",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "businessHours": {
+          "type": "string",
+          "description": "Horario oficial de funcionamento da loja.",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "officialLogoUrl": {
+          "type": "string",
+          "description": "URL HTTPS da logo oficial enviada pelo proprietario.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de atualizacao definida pelo servidor."
+        }
+      },
+      "required": [
+        "whatsappNumber",
+        "phoneDisplay",
+        "businessHours",
+        "officialLogoUrl",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Usuario autorizado a gerenciar o painel administrativo da ONOFRE'S CELL.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "E-mail verificado do administrador ou tecnico.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome do administrador ou tecnico.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Perfil de acesso administrativo.",
+          "enum": ["admin", "technician"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de cadastro definida pelo servidor."
+        }
+      },
+      "required": [
+        "email",
+        "name",
+        "role",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/serviceRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/ServiceRequest"
+      },
+      "description": "Solicitacoes de reparo enviadas pelo formulario publico; leitura, edicao e exclusao restritas a administradores autenticados."
+    },
+    "/serviceRequests/{requestId}/history/{historyId}": {
+      "schema": {
+        "$ref": "#/entities/ServiceHistoryEntry"
+      },
+      "description": "Historico imutavel de alteracoes de status e notas tecnicas por solicitacao."
+    },
+    "/siteConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/SiteConfig"
+      },
+      "description": "Configuracoes publicas da loja (contato oficial, horario, logo) editaveis apenas por administradores."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Lista de administradores e tecnicos autorizados ao painel operacional."
+    }
+  }
+}

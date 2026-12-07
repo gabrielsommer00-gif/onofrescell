@@ -1,0 +1,293 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'gabrielsommer00@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProblemType(val) {
+      return val in [
+        'tela_quebrada',
+        'nao_liga',
+        'nao_carrega',
+        'bateria',
+        'audio',
+        'camera',
+        'software',
+        'outro'
+      ];
+    }
+
+    function isValidStatus(val) {
+      return val in [
+        'Solicitação recebida',
+        'Aguardando avaliação',
+        'Em diagnóstico',
+        'Orçamento enviado',
+        'Aguardando aprovação',
+        'Em manutenção',
+        'Concluído',
+        'Entregue'
+      ];
+    }
+
+    function isValidServiceRequestFields(data) {
+      return data.protocolCode is string
+        && data.protocolCode.size() >= 6
+        && data.protocolCode.size() <= 24
+        && data.protocolCode.matches('^OC-[0-9]{4}-[A-Z0-9]{6}$')
+        && data.customerName is string
+        && data.customerName.size() >= 2
+        && data.customerName.size() <= 120
+        && data.whatsapp is string
+        && data.whatsapp.size() >= 10
+        && data.whatsapp.size() <= 20
+        && data.whatsapp.matches('^[0-9()+\\- ]{10,20}$')
+        && data.deviceBrand is string
+        && data.deviceBrand.size() >= 1
+        && data.deviceBrand.size() <= 60
+        && data.deviceModel is string
+        && data.deviceModel.size() >= 1
+        && data.deviceModel.size() <= 80
+        && isValidProblemType(data.problemType)
+        && data.serviceCategory is string
+        && data.serviceCategory.size() <= 80
+        && data.defectDescription is string
+        && data.defectDescription.size() >= 5
+        && data.defectDescription.size() <= 1000
+        && data.additionalNotes is string
+        && data.additionalNotes.size() <= 500
+        && isValidStatus(data.status)
+        && data.technicalNotes is string
+        && data.technicalNotes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidServiceRequestCreate(data) {
+      return data.keys().hasAll([
+          'protocolCode',
+          'customerName',
+          'whatsapp',
+          'deviceBrand',
+          'deviceModel',
+          'problemType',
+          'serviceCategory',
+          'defectDescription',
+          'additionalNotes',
+          'status',
+          'technicalNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'protocolCode',
+          'customerName',
+          'whatsapp',
+          'deviceBrand',
+          'deviceModel',
+          'problemType',
+          'serviceCategory',
+          'defectDescription',
+          'additionalNotes',
+          'status',
+          'technicalNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidServiceRequestFields(data)
+        && data.status == 'Solicitação recebida'
+        && data.technicalNotes == ''
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidServiceRequestUpdate(data) {
+      return data.keys().hasAll([
+          'protocolCode',
+          'customerName',
+          'whatsapp',
+          'deviceBrand',
+          'deviceModel',
+          'problemType',
+          'serviceCategory',
+          'defectDescription',
+          'additionalNotes',
+          'status',
+          'technicalNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'protocolCode',
+          'customerName',
+          'whatsapp',
+          'deviceBrand',
+          'deviceModel',
+          'problemType',
+          'serviceCategory',
+          'defectDescription',
+          'additionalNotes',
+          'status',
+          'technicalNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidServiceRequestFields(data);
+    }
+
+    function isValidHistoryEntry(data) {
+      return data.keys().hasAll([
+          'status',
+          'note',
+          'updatedByUid',
+          'updatedByEmail',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'status',
+          'note',
+          'updatedByUid',
+          'updatedByEmail',
+          'createdAt'
+        ])
+        && isValidStatus(data.status)
+        && data.note is string
+        && data.note.size() <= 500
+        && data.updatedByUid is string
+        && data.updatedByUid == request.auth.uid
+        && isValidId(data.updatedByUid)
+        && data.updatedByEmail is string
+        && data.updatedByEmail.size() >= 3
+        && data.updatedByEmail.size() <= 160
+        && data.createdAt == request.time;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'whatsappNumber',
+          'phoneDisplay',
+          'businessHours',
+          'officialLogoUrl',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'whatsappNumber',
+          'phoneDisplay',
+          'businessHours',
+          'officialLogoUrl',
+          'updatedAt'
+        ])
+        && data.whatsappNumber is string
+        && data.whatsappNumber.size() <= 20
+        && (data.whatsappNumber == '' || data.whatsappNumber.matches('^[0-9]{10,15}$'))
+        && data.phoneDisplay is string
+        && data.phoneDisplay.size() <= 30
+        && data.businessHours is string
+        && data.businessHours.size() <= 200
+        && data.officialLogoUrl is string
+        && data.officialLogoUrl.size() <= 500
+        && (data.officialLogoUrl == '' || data.officialLogoUrl.matches('^https://[^ ]+$'))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'name', 'role', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 120
+        && data.role in ['admin', 'technician']
+        && data.createdAt is timestamp;
+    }
+
+    match /serviceRequests/{requestId} {
+      allow get: if isAdmin() && isValidId(requestId);
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId) && isValidServiceRequestCreate(incoming());
+      allow update: if isAdmin()
+        && isValidId(requestId)
+        && isValidServiceRequestUpdate(incoming())
+        && incoming().protocolCode == existing().protocolCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'technicalNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(requestId);
+
+      match /history/{historyId} {
+        allow get: if isAdmin() && isValidId(requestId) && isValidId(historyId);
+        allow list: if isAdmin() && isValidId(requestId);
+        allow create: if isAdmin()
+          && isValidId(requestId)
+          && isValidId(historyId)
+          && isValidHistoryEntry(incoming())
+          && exists(/databases/$(database)/documents/serviceRequests/$(requestId));
+        allow update, delete: if false;
+      }
+    }
+
+    match /siteConfig/{configId} {
+      allow get: if configId == 'public';
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && configId == 'public'
+        && isValidSiteConfig(incoming());
+      allow update: if isAdmin()
+        && configId == 'public'
+        && isValidSiteConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappNumber',
+          'phoneDisplay',
+          'businessHours',
+          'officialLogoUrl',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if (isEmailVerified() && request.auth.uid == adminUid && isValidId(adminUid)) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'name', 'role']);
+      allow delete: if isAdmin() && isValidId(adminUid) && request.auth.uid != adminUid;
+    }
+  }
+}
