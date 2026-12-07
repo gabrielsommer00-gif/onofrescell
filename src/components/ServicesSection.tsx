@@ -17,6 +17,7 @@ import { TypewriterHeading } from './TypewriterHeading';
 
 interface ServicesSectionProps {
   onSelectService: (categoryName: string, problemType: ProblemType) => void;
+  onOpenQuote: () => void;
 }
 
 function renderServiceIcon(iconKey: ServiceCategoryItem['iconKey']) {
@@ -42,7 +43,10 @@ function renderServiceIcon(iconKey: ServiceCategoryItem['iconKey']) {
   }
 }
 
-export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) => {
+export const ServicesSection: React.FC<ServicesSectionProps> = ({
+  onSelectService,
+  onOpenQuote,
+}) => {
   const [hardwareImageError, setHardwareImageError] = useState(false);
 
   return (
@@ -70,6 +74,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
                 Selecione a categoria mais próxima do problema apresentado pelo aparelho para iniciar sua solicitação. Todos os atendimentos passam por avaliação prévia e confirmação de disponibilidade técnica.
               </p>
+            </ScrollReveal>
+
+            <ScrollReveal delayMs={160} className="pt-1">
+              <button
+                type="button"
+                onClick={onOpenQuote}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg bg-[#7C3AED] text-white font-semibold text-xs sm:text-sm tracking-wide hover:bg-[#8B5CF6] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                SOLICITAR ORÇAMENTO
+                <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
             </ScrollReveal>
           </div>
 

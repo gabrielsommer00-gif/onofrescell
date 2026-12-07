@@ -7,11 +7,13 @@ import { TypewriterHeading } from './TypewriterHeading';
 
 interface HeroSectionProps {
   onNavigateSection: (sectionId: string) => void;
+  onOpenQuote: () => void;
   heroReady?: boolean;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onNavigateSection,
+  onOpenQuote,
   heroReady = true,
 }) => {
   const [imageError, setImageError] = useState(false);
@@ -66,21 +68,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <ScrollReveal
             immediate
             delayMs={260}
-            className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3"
+            className="w-full sm:w-auto flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3"
           >
             <button
               type="button"
-              onClick={() => onNavigateSection('solicitar')}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[48px] rounded-lg bg-[#7C3AED] text-white font-semibold text-sm tracking-wide hover:bg-[#8B5CF6] active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080A0F]"
+              onClick={onOpenQuote}
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[48px] rounded-lg bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] text-white font-bold text-sm tracking-wide hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap shrink-0 shadow-lg shadow-[#7C3AED]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080A0F]"
             >
-              SOLICITAR ASSISTÊNCIA
+              SOLICITAR ORÇAMENTO
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
 
             <button
               type="button"
+              onClick={() => onNavigateSection('solicitar')}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-lg bg-[#7C3AED] text-white font-semibold text-sm tracking-wide hover:bg-[#8B5CF6] active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080A0F]"
+            >
+              SOLICITAR ASSISTÊNCIA
+            </button>
+
+            <button
+              type="button"
               onClick={() => onNavigateSection('servicos')}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[48px] rounded-lg border border-white/15 bg-[#11151D] text-slate-100 font-semibold text-sm tracking-wide hover:border-[#22D3EE]/60 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-lg border border-white/15 bg-[#11151D] text-slate-100 font-semibold text-sm tracking-wide hover:border-[#22D3EE]/60 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
             >
               <Wrench className="w-4 h-4 text-[#22D3EE] shrink-0" aria-hidden="true" />
               CONHEÇA NOSSOS SERVIÇOS

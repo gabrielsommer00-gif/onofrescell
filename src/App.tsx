@@ -14,8 +14,10 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { LoadingScreen } from './components/LoadingScreen';
+import { QuoteModal } from './components/QuoteModal';
 import { RequestFormSection } from './components/RequestFormSection';
 import { ServicesSection } from './components/ServicesSection';
+import { COMPANY_INFO } from './config/company';
 import { auth } from './services/firebase';
 import {
   buildWhatsAppForwardUrl,
@@ -24,8 +26,8 @@ import {
 } from './services/repairService';
 import { ProblemType, PublicSiteConfig } from './types/repair';
 
-const EMPTY_SITE_CONFIG: PublicSiteConfig = {
-  whatsappNumber: '',
+const DEFAULT_SITE_CONFIG: PublicSiteConfig = {
+  whatsappNumber: COMPANY_INFO.officialWhatsappNumber,
   phoneDisplay: '',
   businessHours: '',
   officialLogoUrl: '',
@@ -38,7 +40,12 @@ export default function App() {
   const [selectedProblemType, setSelectedProblemType] =
     useState<ProblemType>('tela_quebrada');
 
-  const [siteConfig, setSiteConfig] = useState<PublicSiteConfig>(EMPTY_SITE_CONFIG);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quoteInitialService, setQuoteInitialService] = useState<string | undefined>(
+    undefined
+  );
+
+  const [siteConfig, setSiteConfig] = useState<PublicSiteConfig>(DEFAULT_SITE_CONFIG);
   const [configLoaded, setConfigLoaded] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [minSplashElapsed, setMinSplashElapsed] = useState(false);
@@ -57,7 +64,12 @@ export default function App() {
     const loadConfig = async () => {
       try {
         const cfg = await getPublicSiteConfig();
-        if (active) setSiteConfig(cfg);
+        if (active) {
+          setSiteConfig({
+            ...cfg,
+            whatsappNumber: cfg.whatsappNumber || COMPANY_INFO.officialWhatsappNumber,
+          });
+        }
       } catch (err) {
         console.error('Erro ao carregar configurações da loja:', err);
       } finally {
@@ -107,17 +119,23 @@ export default function App() {
     [scrollToSection]
   );
 
+  const handleOpenQuoteModal = useCallback((serviceName?: string) => {
+    setQuoteInitialService(serviceName);
+    setQuoteModalOpen(true);
+  }, []);
+
   const handleOpenAdmin = useCallback(() => {
     setActiveView('admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const quickWhatsappUrl = siteConfig.whatsappNumber
-    ? buildWhatsAppForwardUrl(
-        siteConfig.whatsappNumber,
-        "Olá, ONOFRE'S CELL! Gostaria de solicitar atendimento técnico."
-      )
-    : null;
+  const effectiveWhatsappNumber =
+    siteConfig.whatsappNumber || COMPANY_INFO.officialWhatsappNumber;
+
+  const quickWhatsappUrl = buildWhatsAppForwardUrl(
+    effectiveWhatsappNumber,
+    "Olá, ONOFRE'S CELL! Gostaria de solicitar atendimento técnico."
+  );
 
   return (
     <ErrorBoundary>
@@ -130,6 +148,7 @@ export default function App() {
           activeView={activeView}
           onNavigateSection={scrollToSection}
           onOpenAdmin={handleOpenAdmin}
+          onOpenQuote={() => handleOpenQuoteModal()}
           siteConfig={siteConfig}
         />
 
@@ -140,22 +159,35 @@ export default function App() {
               user={user}
               isAuthorizedAdmin={isAuthorizedAdmin}
               siteConfig={siteConfig}
-              onSiteConfigUpdated={setSiteConfig}
+              onSiteConfigUpdated={(next) =>
+                setSiteConfig({
+                  ...next,
+                  whatsappNumber:
+                    next.whatsappNumber || COMPANY_INFO.officialWhatsappNumber,
+                })
+              }
               onBackToPublic={() => scrollToSection('inicio')}
             />
           ) : (
             <>
               <HeroSection
                 onNavigateSection={scrollToSection}
+                onOpenQuote={() => handleOpenQuoteModal()}
                 heroReady={!showLoadingScreen}
               />
-              <ServicesSection onSelectService={handleSelectService} />
+              <ServicesSection
+                onSelectService={handleSelectService}
+                onOpenQuote={() => handleOpenQuoteModal()}
+              />
               <RequestFormSection
                 selectedCategory={selectedCategory}
                 selectedProblemType={selectedProblemType}
                 siteConfig={siteConfig}
               />
-              <ContactSection siteConfig={siteConfig} />
+              <ContactSection
+                siteConfig={siteConfig}
+                onOpenQuote={() => handleOpenQuoteModal()}
+              />
             </>
           )}
         </main>
@@ -163,6 +195,13 @@ export default function App() {
         <Footer
           onNavigateSection={scrollToSection}
           onOpenAdmin={handleOpenAdmin}
+        />
+
+        <QuoteModal
+          isOpen={quoteModalOpen}
+          onClose={() => setQuoteModalOpen(false)}
+          initialServiceType={quoteInitialService}
+          whatsappNumber={effectiveWhatsappNumber}
         />
 
         {activeView === 'public' &&
@@ -180,13 +219,13 @@ export default function App() {
           ) : (
             <button
               type="button"
-              onClick={() => scrollToSection('solicitar')}
-              aria-label="Ir para solicitação de assistência"
-              title="Solicitar assistência técnica"
+              onClick={() => handleOpenQuoteModal()}
+              aria-label="Solicitar orçamento"
+              title="Solicitar orçamento"
               className="fixed bottom-4 right-4 z-30 h-12 px-4 rounded-full bg-[#7C3AED] text-white text-xs font-semibold shadow-lg shadow-black/40 hover:bg-[#8B5CF6] active:scale-95 transition-all inline-flex items-center gap-2 cursor-pointer md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
             >
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              Solicitar
+              Orçamento
             </button>
           ))}
       </div>

@@ -9,22 +9,29 @@ import {
   Phone,
 } from 'lucide-react';
 import { COMPANY_INFO, FUTURE_EXPANSION_SLOTS } from '../config/company';
-import { buildWhatsAppForwardUrl } from '../services/repairService';
+import {
+  buildWhatsAppForwardUrl,
+  formatWhatsAppDisplay,
+} from '../services/repairService';
 import { PublicSiteConfig } from '../types/repair';
 import { ScrollReveal } from './ScrollReveal';
 import { TypewriterHeading } from './TypewriterHeading';
 
 interface ContactSectionProps {
   siteConfig: PublicSiteConfig;
+  onOpenQuote: () => void;
 }
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ siteConfig }) => {
-  const directWhatsappUrl = siteConfig.whatsappNumber
-    ? buildWhatsAppForwardUrl(
-        siteConfig.whatsappNumber,
-        "Olá, ONOFRE'S CELL! Gostaria de informações sobre assistência técnica."
-      )
-    : null;
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  siteConfig,
+  onOpenQuote,
+}) => {
+  const effectiveWhatsapp =
+    siteConfig.whatsappNumber || COMPANY_INFO.officialWhatsappNumber;
+  const directWhatsappUrl = buildWhatsAppForwardUrl(
+    effectiveWhatsapp,
+    "Olá, ONOFRE'S CELL! Gostaria de informações sobre assistência técnica."
+  );
 
   return (
     <section id="contato" className="py-14 md:py-20 border-b border-white/10 bg-[#0B0E14]">
@@ -97,17 +104,26 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ siteConfig }) =>
                   {directWhatsappUrl ? (
                     <div className="space-y-3">
                       <p className="text-sm text-slate-200 font-mono tabular-nums">
-                        +{siteConfig.whatsappNumber}
+                        {formatWhatsAppDisplay(effectiveWhatsapp)}
                       </p>
-                      <a
-                        href={directWhatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
-                      >
-                        Iniciar conversa
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      </a>
+                      <div className="flex flex-wrap gap-2">
+                        <a
+                          href={directWhatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
+                        >
+                          Iniciar conversa
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={onOpenQuote}
+                          className="inline-flex items-center justify-center px-3.5 py-2 min-h-[44px] rounded-lg bg-[#7C3AED] text-white text-xs font-semibold hover:bg-[#8B5CF6] transition-colors cursor-pointer"
+                        >
+                          SOLICITAR ORÇAMENTO
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <p className="text-sm text-slate-400">

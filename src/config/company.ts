@@ -8,10 +8,25 @@ export const COMPANY_INFO = {
   fullAddress: 'Rua Maceió, 734 — Bairro Barcelona, São Caetano do Sul — SP',
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Rua+Macei%C3%B3%2C+734+-+Barcelona%2C+S%C3%A3o+Caetano+do+Sul+-+SP',
+  officialWhatsappNumber: '5511999627414',
+  officialWhatsappDisplay: '(11) 99962-7414',
+  officialWhatsappUrl: 'https://wa.me/5511999627414',
   officialLogoPath: '/assets/logo-onofres-cell.png',
   heroImagePath: '/src/assets/images/hero_smartphone_tech_1796661053027.jpg',
   hardwareImagePath: '/src/assets/images/repair_precision_hardware_1796661054109.jpg',
 } as const;
+
+export const QUOTE_SERVICE_OPTIONS = [
+  'Troca de tela',
+  'Troca de bateria',
+  'Reparo de conector de carga',
+  'Problemas de software',
+  'Aparelho não liga',
+  'Problemas de áudio',
+  'Câmera',
+  'Outros reparos',
+  'Outro problema (descrever abaixo)',
+] as const;
 
 export const BENEFIT_ITEMS = [
   {
@@ -113,8 +128,6 @@ export const COMMON_BRANDS = [
   'Motorola',
   'Xiaomi',
   'Realme',
-  'ASUS',
-  'LG',
   'Outra marca',
 ] as const;
 

@@ -386,3 +386,66 @@ export function buildWhatsAppForwardUrl(
   }
   return `https://wa.me/${digits}?text=${encodeURIComponent(messageText)}`;
 }
+
+export interface QuoteRequestPayload {
+  customerName: string;
+  deviceBrand: string;
+  deviceModel: string;
+  serviceType: string;
+  customService?: string;
+  problemDescription: string;
+  additionalNotes?: string;
+}
+
+export function buildQuoteWhatsAppMessage(payload: QuoteRequestPayload): string {
+  const cleanName = payload.customerName.trim();
+  const cleanBrand = payload.deviceBrand.trim();
+  const cleanModel = payload.deviceModel.trim();
+  const cleanCustom = payload.customService?.trim() || '';
+  const selectedService =
+    cleanCustom &&
+    (payload.serviceType === 'Outros reparos' ||
+      payload.serviceType === 'Outro problema (descrever abaixo)')
+      ? `${payload.serviceType} — ${cleanCustom}`
+      : payload.serviceType;
+  const cleanDescription = payload.problemDescription.trim();
+  const cleanNotes = payload.additionalNotes?.trim() || 'Nenhuma observação adicional.';
+
+  return [
+    'SOLICITAÇÃO DE ORÇAMENTO',
+    "ONOFRE'S CELL — Assistência Técnica",
+    '',
+    'Olá! Gostaria de solicitar um orçamento.',
+    '',
+    'DADOS DO CLIENTE',
+    `Nome: ${cleanName}`,
+    '',
+    'DADOS DO APARELHO',
+    `Marca: ${cleanBrand}`,
+    `Modelo: ${cleanModel}`,
+    '',
+    'SERVIÇO SOLICITADO',
+    selectedService,
+    '',
+    'DESCRIÇÃO DO PROBLEMA',
+    cleanDescription,
+    '',
+    'OBSERVAÇÕES',
+    cleanNotes,
+    '',
+    'Aguardo retorno com informações sobre o orçamento e prazo de reparo.',
+    '',
+    'Obrigado!',
+  ].join('\n');
+}
+
+export function formatWhatsAppDisplay(digitsRaw: string): string {
+  const digits = digitsRaw.replace(/\D/g, '');
+  if (digits.length === 13 && digits.startsWith('55')) {
+    return `(${digits.slice(2, 4)}) ${digits.slice(4, 9)}-${digits.slice(9)}`;
+  }
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  return digitsRaw;
+}

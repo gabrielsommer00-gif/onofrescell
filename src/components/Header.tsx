@@ -7,6 +7,7 @@ interface HeaderProps {
   activeView: 'public' | 'admin';
   onNavigateSection: (sectionId: string) => void;
   onOpenAdmin: () => void;
+  onOpenQuote: () => void;
   siteConfig: PublicSiteConfig;
 }
 
@@ -14,6 +15,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeView,
   onNavigateSection,
   onOpenAdmin,
+  onOpenQuote,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -172,11 +174,21 @@ export const Header: React.FC<HeaderProps> = ({
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
               Painel Administrativo
             </button>
-            <div className="pt-2 pb-1">
+            <div className="pt-2 pb-1 space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenQuote();
+                }}
+                className="w-full min-h-[46px] px-4 rounded-lg bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] text-white font-bold text-sm hover:brightness-110 transition-all"
+              >
+                SOLICITAR ORÇAMENTO
+              </button>
               <button
                 type="button"
                 onClick={() => handleNavClick('solicitar')}
-                className="w-full min-h-[46px] px-4 rounded-lg bg-[#7C3AED] text-white font-semibold text-sm hover:bg-[#8B5CF6] transition-colors"
+                className="w-full min-h-[44px] px-4 rounded-lg border border-white/15 bg-[#11151D] text-slate-200 font-semibold text-sm hover:border-[#8B5CF6]/60 transition-colors"
               >
                 SOLICITAR ASSISTÊNCIA
               </button>
