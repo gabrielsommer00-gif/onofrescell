@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Smartphone, Wrench } from 'lucide-react';
+import { ArrowRight, MapPin, Smartphone, Wrench } from 'lucide-react';
 import { BENEFIT_ITEMS, COMPANY_INFO } from '../config/company';
 import { BrandLogo } from './BrandLogo';
 import { ScrollReveal } from './ScrollReveal';
@@ -36,15 +36,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
         {/* Centered Hero Protagonist: Official Logo + Typed Headline + CTAs */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-10 md:mb-14">
-          <ScrollReveal immediate className="w-full flex justify-center mb-5 sm:mb-6">
+          <ScrollReveal immediate className="w-full flex flex-col items-center mb-4 sm:mb-5">
             <BrandLogo variant="hero" withSheen />
+            {COMPANY_INFO.fullAddress && (
+              <a
+                href={COMPANY_INFO.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Abrir endereço no Google Maps: ${COMPANY_INFO.fullAddress}`}
+                className="mt-2.5 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 min-h-[36px] max-w-full text-center text-[11px] sm:text-xs font-normal tracking-wide text-slate-300/85 hover:text-[#22D3EE] transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#22D3EE] shrink-0" aria-hidden="true" />
+                <span className="leading-snug">{COMPANY_INFO.fullAddress}</span>
+              </a>
+            )}
           </ScrollReveal>
 
           <ScrollReveal immediate delayMs={90}>
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 mb-3">
+            <div className="flex items-center justify-center text-xs sm:text-sm mb-3">
               <span className="text-[#22D3EE] font-medium">Acessórios e Assistência Técnica</span>
-              <span aria-hidden="true">·</span>
-              <span>São Caetano do Sul, SP</span>
             </div>
           </ScrollReveal>
 

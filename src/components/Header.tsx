@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Menu, ShieldCheck, X } from 'lucide-react';
+import { MapPin, Menu, ShieldCheck, X } from 'lucide-react';
+import { COMPANY_INFO } from '../config/company';
 import { PublicSiteConfig } from '../types/repair';
 import { BrandLogo } from './BrandLogo';
 
@@ -133,9 +134,20 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile Navigation Drawer with proportional official logo */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-white/10 bg-[#0D1017]">
-          <div className="max-w-6xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between border-b border-white/5">
+          <div className="max-w-6xl mx-auto px-4 pt-4 pb-3 flex flex-col items-center text-center gap-1.5 border-b border-white/5">
             <BrandLogo variant="mobileMenu" />
-            <span className="text-xs text-slate-400">São Caetano do Sul · SP</span>
+            {COMPANY_INFO.fullAddress && (
+              <a
+                href={COMPANY_INFO.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Abrir endereço no Google Maps: ${COMPANY_INFO.fullAddress}`}
+                className="inline-flex items-center justify-center gap-1.5 px-2 py-1 min-h-[36px] text-[11px] font-normal tracking-wide text-slate-300/85 hover:text-[#22D3EE] transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#22D3EE] shrink-0" aria-hidden="true" />
+                <span className="leading-snug">{COMPANY_INFO.fullAddress}</span>
+              </a>
+            )}
           </div>
           <nav className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-1" aria-label="Menu móvel">
             <button
